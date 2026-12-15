@@ -26,12 +26,16 @@ jobs:
           test -n "$ZIP_FILE"
           mkdir project
           unzip -q "$ZIP_FILE" -d project
+          PROJECT_DIR=$(find project -type f -name settings.gradle -printf '%h\n' -quit)
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
-        working-directory: project
-        run: gradle assembleDebug
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: ROG-TuningPanel-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
